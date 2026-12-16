@@ -1,6 +1,9 @@
 <?php
-/** Load optional local settings from .env without requiring a package manager. */
-$envFile = dirname(__DIR__) . DIRECTORY_SEPARATOR . '.env';
+/** Load optional settings from the host environment or a private .env file. */
+$configuredEnvFile = getenv('EMS_ENV_FILE');
+$envFile = is_string($configuredEnvFile) && $configuredEnvFile !== ''
+    ? $configuredEnvFile
+    : dirname(__DIR__) . DIRECTORY_SEPARATOR . '.env';
 if (is_file($envFile) && is_readable($envFile)) {
     foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $envLine) {
         $envLine = trim($envLine);
