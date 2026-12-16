@@ -317,3 +317,6 @@ a { color: var(--ems-blue); }
 .ems-preview-state p { max-width: 620px; color: #68758e; line-height: 1.75; }
 .ems-preview-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
 @media (max-width: 640px) { .ems-pages-banner .ems-container { align-items: flex-start; flex-direction: column; gap: 4px; } .ems-preview-state { margin: 40px auto; padding: 27px 22px; } }
+
+/* Keep the static notice below the absolutely positioned header. */
+.ems-pages-banner { margin-top: 84px; }
