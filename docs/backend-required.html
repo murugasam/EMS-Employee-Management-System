@@ -4,37 +4,51 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111b3a">
-  <meta name="robots" content="noindex">
-  <title>EMS portal preview · Backend required</title>
+  <meta name="description" content="Why the EMS GitHub Pages preview needs a PHP application server, and how to connect one.">
+  <title>Connect your EMS portal</title>
   <link rel="icon" type="image/png" href="image/logo.png">
-  <link rel="stylesheet" href="css/modern-ems.css?v=2">
+  <link rel="stylesheet" href="css/modern-ems.css?v=3">
 </head>
-<body class="ems-public ems-pages-preview">
+<body class="ems-public ems-pages-preview ems-pages-setup">
   <header class="ems-topbar">
     <div class="ems-container ems-topbar-inner">
       <a class="ems-brand" href="index.html" aria-label="EMS preview home">
         <img src="image/logo.png" alt="EMS logo">
         <span>EMS<small>People, made simpler</small></span>
       </a>
-      <span class="ems-nav">Static preview</span>
+      <a class="ems-top-pill" href="php-hosting.html">PHP hosting guide <span aria-hidden="true">→</span></a>
     </div>
   </header>
-  <main>
-    <section class="ems-preview-state">
-      <span class="ems-eyebrow"><i></i> Interface preview</span>
-      <h1>The EMS server is not connected here.</h1>
-      <p>This GitHub Pages site displays the EMS interface only. Signing in, creating accounts, employee records, leave workflows, and the AI assistant require the PHP and MySQL application to be running on a web server.</p>
-      <p>For local setup or PHP hosting instructions, open the project README.</p>
+  <main class="ems-setup-main">
+    <section class="ems-preview-state ems-setup-card">
+      <span class="ems-eyebrow"><i></i> GitHub Pages preview</span>
+      <h1>This is a preview, not a broken sign-in.</h1>
+      <p>GitHub Pages serves the EMS design files, but it does not run PHP or MySQL. That is why the sign-in, employee records, leave requests and AI assistant are not active on this address.</p>
+      <div class="ems-setup-options">
+        <article class="ems-setup-option">
+          <span class="ems-setup-number">01</span>
+          <h2>Run the full app on your computer</h2>
+          <p>Use XAMPP or another local PHP and MySQL setup, import the EMS database and open the app through localhost.</p>
+          <a class="ems-button ems-button-muted" href="https://github.com/murugasam/EMS-Employee-Management-System#run-locally">See local setup steps <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="ems-setup-option">
+          <span class="ems-setup-number">02</span>
+          <h2>Make the portal public</h2>
+          <p>Deploy the PHP app to a PHP and MySQL host with HTTPS, then connect this preview’s sign-in buttons to that address.</p>
+          <a class="ems-button" href="php-hosting.html">Follow the hosting guide <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+      <p class="ems-setup-security"><strong>Keep it private:</strong> put database credentials and your OpenAI API key in the PHP host’s private environment settings. Never put secrets in GitHub Pages or browser JavaScript.</p>
       <div class="ems-preview-actions">
-        <a class="ems-button" href="index.html">Back to EMS preview</a>
-        <a class="ems-button ems-button-muted" href="https://github.com/murugasam/EMS-Employee-Management-System#run-locally">View setup guide</a>
+        <a class="ems-button ems-button-outline" href="index.html">Back to EMS preview</a>
+        <a class="ems-button ems-button-muted" href="https://github.com/murugasam/EMS-Employee-Management-System">Open project setup</a>
       </div>
     </section>
   </main>
   <footer class="ems-footer">
     <div class="ems-container ems-footer-inner">
       <a class="ems-brand" href="index.html"><img src="image/logo.png" alt=""><span>EMS<small>People, made simpler</small></span></a>
-      <span>Static interface preview · PHP/MySQL hosting required for the portal</span>
+      <span>Preview hosted by GitHub Pages · Application needs PHP/MySQL hosting</span>
     </div>
   </footer>
 </body>

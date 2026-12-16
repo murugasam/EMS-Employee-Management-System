@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b3a">
+  <meta name="description" content="Step-by-step instructions for running the EMS PHP and MySQL application and connecting it to the public preview.">
+  <title>Publish the EMS PHP portal</title>
+  <link rel="icon" type="image/png" href="image/logo.png">
+  <link rel="stylesheet" href="css/modern-ems.css?v=3">
+</head>
+<body class="ems-public ems-pages-preview ems-pages-setup">
+  <header class="ems-topbar">
+    <div class="ems-container ems-topbar-inner">
+      <a class="ems-brand" href="index.html" aria-label="EMS home">
+        <img src="image/logo.png" alt="EMS logo">
+        <span>EMS<small>People, made simpler</small></span>
+      </a>
+      <a class="ems-top-pill" href="backend-required.html">Back to setup overview</a>
+    </div>
+  </header>
+  <main class="ems-setup-main">
+    <section class="ems-preview-state ems-deploy-guide">
+      <span class="ems-eyebrow"><i></i> PHP + MySQL hosting</span>
+      <h1>Turn the EMS preview into a working portal.</h1>
+      <p>Keep GitHub Pages for the public design preview. Run the existing PHP application on a separate HTTPS host, then point the preview’s portal buttons to it.</p>
+      <ol class="ems-deploy-steps">
+        <li><strong>Choose a PHP web host.</strong><span>It must support PHP 8.1 or newer, MySQL or MariaDB, HTTPS, and the PHP extensions <code>PDO_MySQL</code>, <code>MySQLi</code> and <code>cURL</code>. GitHub Pages alone is not a PHP host.</span></li>
+        <li><strong>Create the database.</strong><span>Create a database and a database user in the host’s control panel. Import <code>employee_akpoly/employee_akpoly.sql</code>. For an existing database, back it up and apply <code>employee_akpoly/database/migrations/20261216_password_hashes.sql</code>.</span></li>
+        <li><strong>Upload the application.</strong><span>Upload the contents of <code>employee_akpoly/</code> to the host. A common location is a private app folder or a subfolder such as <code>public_html/employee_akpoly/</code>. Keep the site on HTTPS.</span></li>
+        <li><strong>Set server-only configuration.</strong><span>In the host’s private environment settings, set <code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_NAME</code>, <code>DB_USER</code> and <code>DB_PASS</code>. If using an environment file, keep it outside the public web folder and set <code>EMS_ENV_FILE</code> to its full path. Never commit the real values.</span></li>
+        <li><strong>Create your first administrator.</strong><span>Follow the secure first-admin instructions in the project README. The public site deliberately has no open “create administrator” route.</span></li>
+        <li><strong>Check the PHP app first.</strong><span>Open your hosted app’s <code>index.html</code>, employee sign-in and HR sign-in. Confirm the database connects and the browser shows no PHP error before linking the public preview.</span></li>
+        <li><strong>Connect the preview buttons.</strong><span>In this repository, edit <code>docs/portal-config.js</code> and set <code>window.EMS_PORTAL_BASE_URL</code> to your app’s HTTPS folder URL, including the final slash. Example: <code>https://ems.example.com/employee_akpoly/</code>. Save and publish that change. The sign-in and account buttons will then open the PHP app.</span></li>
+        <li><strong>Enable the AI assistant if wanted.</strong><span>Add <code>OPENAI_API_KEY</code> as a private server setting, never to <code>portal-config.js</code>. The assistant requires consent for every message and has a per-session request limit. OpenAI usage may incur charges.</span></li>
+      </ol>
+      <div class="ems-setup-security"><strong>Keep employee data protected.</strong> Use HTTPS, a private database user with only EMS database access, strong administrator passwords and private backups. Do not use real employee information until you have reviewed your host’s access controls and privacy requirements.</div>
+      <div class="ems-preview-actions">
+        <a class="ems-button" href="https://github.com/murugasam/EMS-Employee-Management-System#run-locally">Open project setup instructions</a>
+        <a class="ems-button ems-button-outline" href="index.html">Return to preview</a>
+      </div>
+    </section>
+  </main>
+  <footer class="ems-footer">
+    <div class="ems-container ems-footer-inner">
+      <a class="ems-brand" href="index.html"><img src="image/logo.png" alt=""><span>EMS<small>People, made simpler</small></span></a>
+      <span>Sign-in data stays on the PHP application server</span>
+    </div>
+  </footer>
+</body>
+</html>

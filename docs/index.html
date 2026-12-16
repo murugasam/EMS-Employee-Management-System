@@ -7,7 +7,7 @@
   <meta name="description" content="A clear, connected place to manage people, leave and everyday HR tasks.">
   <title>EMS — Employee Management System</title>
   <link rel="icon" type="image/png" href="image/logo.png">
-  <link rel="stylesheet" href="css/modern-ems.css?v=2">
+  <link rel="stylesheet" href="css/modern-ems.css?v=3">
 </head>
 <body class="ems-public ems-pages-preview ems-pages-home">
   <header class="ems-topbar">
@@ -19,14 +19,14 @@
       <nav class="ems-nav" aria-label="Main navigation">
         <a href="#platform">Platform</a>
         <a href="#features">Features</a>
-        <a href="backend-required.html">Create account</a>
-        <a class="ems-nav-cta" href="backend-required.html">Sign in <span aria-hidden="true">↗</span></a>
-      </nav><details class="ems-mobile-menu"><summary>Menu</summary><nav class="ems-mobile-menu-panel" aria-label="Mobile navigation"><a href="#platform">Platform</a><a href="#features">Features</a><a href="backend-required.html">Create account</a><a class="ems-mobile-menu-cta" href="backend-required.html">Sign in <span aria-hidden="true">↗</span></a></nav></details>
+        <a href="backend-required.html" data-ems-portal-path="Account/registration.php">Create account</a>
+        <a class="ems-nav-cta" href="backend-required.html" data-ems-portal-path="Account/Login.php">Sign in <span aria-hidden="true">↗</span></a>
+      </nav><details class="ems-mobile-menu"><summary>Menu</summary><nav class="ems-mobile-menu-panel" aria-label="Mobile navigation"><a href="#platform">Platform</a><a href="#features">Features</a><a href="backend-required.html" data-ems-portal-path="Account/registration.php">Create account</a><a class="ems-mobile-menu-cta" href="backend-required.html" data-ems-portal-path="Account/Login.php">Sign in <span aria-hidden="true">↗</span></a></nav></details>
     </div>
   </header>
 
   <main>
-    <div class="ems-pages-banner" role="note"><div class="ems-container"><strong>Public interface preview</strong><span>Sign-in, HR records and the AI assistant need the PHP application server; they are not connected on this static page.</span></div></div>
+    <div class="ems-pages-banner" role="status"><div class="ems-container"><strong id="ems-portal-status-title">Preview mode</strong><span id="ems-portal-status-copy">This page is a responsive design preview. Connect your PHP and MySQL app to enable sign-in, HR records, leave workflows and AI.</span><a id="ems-portal-status-link" href="php-hosting.html">Connect the live portal <span aria-hidden="true">→</span></a></div></div>
     <section class="ems-hero" id="platform">
       <div class="ems-container ems-hero-grid">
         <div>
@@ -34,8 +34,8 @@
           <h1>People first.<br><em>Work flows better.</em></h1>
           <p class="ems-hero-copy">One thoughtful workspace for employee profiles, leave requests and the everyday details that keep a team moving.</p>
           <div class="ems-actions">
-            <a class="ems-button ems-button-light" href="backend-required.html">Open employee portal <span aria-hidden="true">→</span></a>
-            <a class="ems-button ems-button-outline" href="backend-required.html">HR administrator</a>
+            <a class="ems-button ems-button-light" href="backend-required.html" data-ems-portal-path="Account/Login.php">Open employee portal <span aria-hidden="true">→</span></a>
+            <a class="ems-button ems-button-outline" href="backend-required.html" data-ems-portal-path="Admin/login.php">HR administrator</a>
           </div>
           <p class="ems-hero-note">A simpler way to stay connected to your work life.</p>
         </div>
@@ -52,8 +52,8 @@
                 <div class="ems-preview-stat"><small>Profile</small><strong>✓</strong><i>Ready to review</i></div>
               </div>
               <div style="margin-top:20px;color:#78839a;font-size:10px;font-weight:700;">YOUR WORKSPACE</div>
-              <div class="ems-preview-row"><span class="ems-avatar-dot">LV</span><span><strong>Leave requests</strong><small>Apply and follow request status</small></span><span class="ems-status">Available</span></div>
-              <div class="ems-preview-row"><span class="ems-avatar-dot" style="color:#258b72;background:#e5f7f1;">AI</span><span><strong>EMS Assistant</strong><small>Get help with everyday HR tasks</small></span><span class="ems-status">Ready</span></div>
+              <div class="ems-preview-row"><span class="ems-avatar-dot">LV</span><span><strong>Leave requests</strong><small>Apply and follow request status</small></span><span class="ems-status">Preview</span></div>
+              <div class="ems-preview-row"><span class="ems-avatar-dot" style="color:#258b72;background:#e5f7f1;">AI</span><span><strong>EMS Assistant</strong><small>Get help with everyday HR tasks</small></span><span class="ems-status">Preview</span></div>
               <div class="ems-preview-row"><span class="ems-avatar-dot" style="color:#a36b16;background:#fff4df;">PR</span><span><strong>Profile details</strong><small>Keep your information up to date</small></span><span class="ems-status">Secure</span></div>
             </div>
           </div>
@@ -89,8 +89,8 @@
       <div class="ems-container">
         <div class="ems-section-heading"><small>Get started</small><h2>Your role, your workspace.</h2><p>Choose the portal that fits your work.</p></div>
         <div class="ems-role-grid">
-          <article class="ems-role-card"><div><h3>Employee portal</h3><p>Manage your profile, leave and HR questions.</p></div><a class="ems-button" href="backend-required.html">Sign in <span aria-hidden="true">→</span></a></article>
-          <article class="ems-role-card"><div><h3>HR administrator</h3><p>Review leave activity and manage the workspace.</p></div><a class="ems-button ems-button-muted" href="backend-required.html">Admin sign in <span aria-hidden="true">→</span></a></article>
+          <article class="ems-role-card"><div><h3>Employee portal</h3><p>Manage your profile, leave and HR questions.</p></div><a class="ems-button" href="backend-required.html" data-ems-portal-path="Account/Login.php">Sign in <span aria-hidden="true">→</span></a></article>
+          <article class="ems-role-card"><div><h3>HR administrator</h3><p>Review leave activity and manage the workspace.</p></div><a class="ems-button ems-button-muted" href="backend-required.html" data-ems-portal-path="Admin/login.php">Admin sign in <span aria-hidden="true">→</span></a></article>
         </div>
       </div>
     </section>
@@ -100,8 +100,10 @@
     <div class="ems-container ems-footer-inner">
       <a class="ems-brand" href="index.html"><img src="image/logo.png" alt=""><span>EMS<small>People, made simpler</small></span></a>
       <span>Employee Management System</span>
-      <a href="backend-required.html">Create an employee account</a>
+      <a href="backend-required.html" data-ems-portal-path="Account/registration.php">Create an employee account</a>
     </div>
   </footer>
+  <script src="portal-config.js?v=1"></script>
+  <script src="portal-links.js?v=1" defer></script>
 </body>
 </html>
