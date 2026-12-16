@@ -31,6 +31,7 @@ if(empty($_SESSION['admin-username']))
   <link rel="stylesheet" href="plugins/jqvmap/jqvmap.min.css">
   <!-- Theme style -->
   <link rel="stylesheet" href="dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="../css/modern-ems.css">
   <!-- overlayScrollbars -->
   <link rel="stylesheet" href="plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
   <!-- Daterange picker -->
@@ -209,7 +210,6 @@ else {return false;
                     <th ><div align="center"><span class="style1">#</span></div></th>
               <th><div align="center"><span class="style1">Photo</span></div></th>
               <th><div align="center"><span class="style1">Username</span></div></th>
-              <th><div align="center"><span class="style1">Password</span></div></th>
               <th><div align="center"><span class="style1">Fullname</span></div></th>
               <th><div align="center"><span class="style1">Phone</span></div></th>
               <th><div align="center"><span class="style1">Action</span></div></th>
@@ -220,7 +220,7 @@ else {return false;
 
                     <tbody>
                     <?php
-                  $data = $dbh->query("SELECT *  FROM users order by username DESC")->fetchAll();
+                  $data = $dbh->query("SELECT username, fullname, phone, photo FROM users order by username DESC")->fetchAll();
                   $cnt=1;
                   foreach ($data as $row) {
                     ?>
@@ -228,7 +228,6 @@ else {return false;
                       <td><div align="center" class="style2"><?php echo $cnt;  ?></div></td>
                        <td><div align="center" class="style2"><span class="controls"><img src="../<?php echo $row['photo'];?>"  width="50" height="43" border="2"/></span></div></td>
                         <td><div align="center" class="style2"><?php echo $row['username'];  ?></div></td>
-                        <td><div align="center" class="style2"><?php echo $row['password'];  ?></div></td>
                         <td><div align="center" class="style2"><?php echo $row['fullname'];  ?></div></td>
                         <td><div align="center" class="style2"><?php echo $row['phone'];  ?></div></td>
 			                   <td>

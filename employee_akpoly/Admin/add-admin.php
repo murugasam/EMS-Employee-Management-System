@@ -1,63 +1,68 @@
 <?php
-include('../inc/topbar.php');
-if(empty($_SESSION['admin-username']))
-    {
-      header("Location: login.php");
+require_once __DIR__ . '/../inc/topbar.php';
+if (empty($_SESSION['admin-username'])) {
+    header('Location: login.php');
+    exit;
+}
+
+if (isset($_POST['btncreate'])) {
+    $newUsername = trim((string) ($_POST['txtusername'] ?? ''));
+    $name = trim((string) ($_POST['txtfullname'] ?? ''));
+    $plainPassword = (string) ($_POST['txtpassword'] ?? '');
+    $phone = trim((string) ($_POST['txtphone'] ?? ''));
+
+    if (!ems_valid_csrf($_POST['csrf_token'] ?? null)) {
+        $_SESSION['error'] = 'This form has expired. Refresh the page and try again.';
+    } elseif (!preg_match('/^[a-zA-Z0-9._-]{3,12}$/', $newUsername)) {
+        $_SESSION['error'] = 'Use a username with 3–12 letters, numbers, dots, dashes or underscores.';
+    } elseif (strlen($name) < 2 || strlen($name) > 34 || strlen($phone) > 14) {
+        $_SESSION['error'] = 'Check the name and phone number and try again.';
+    } elseif (strlen($plainPassword) < 12 || strlen($plainPassword) > 128) {
+        $_SESSION['error'] = 'Choose a password between 12 and 128 characters.';
+    } else {
+        $exists = $dbh->prepare('SELECT 1 FROM users WHERE username = :username LIMIT 1');
+        $exists->execute(['username' => $newUsername]);
+        if ($exists->fetchColumn()) {
+            $_SESSION['error'] = 'That username already exists.';
+        } else {
+            $photoPath = 'uploadImage/Profile/User.png';
+            $avatar = $_FILES['avatar'] ?? null;
+            $allowedMimes = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+            if ($avatar && $avatar['error'] !== UPLOAD_ERR_NO_FILE) {
+                $imageInfo = $avatar['error'] === UPLOAD_ERR_OK ? @getimagesize($avatar['tmp_name']) : false;
+                $mime = is_array($imageInfo) ? ($imageInfo['mime'] ?? '') : '';
+                if (!$imageInfo || $avatar['size'] > 3 * 1024 * 1024 || !isset($allowedMimes[$mime])) {
+                    $_SESSION['error'] = 'Upload a JPG, PNG or WebP image smaller than 3 MB.';
+                } else {
+                    $filename = bin2hex(random_bytes(16)) . '.' . $allowedMimes[$mime];
+                    $target = __DIR__ . '/../uploadImage/Profile/' . $filename;
+                    if (move_uploaded_file($avatar['tmp_name'], $target)) {
+                        $photoPath = 'uploadImage/Profile/' . $filename;
+                    } else {
+                        $_SESSION['error'] = 'We could not save that photo. Please try again.';
+                    }
+                }
+            }
+
+            if (empty($_SESSION['error'])) {
+                try {
+                    $insert = $dbh->prepare('INSERT INTO users (username, password, phone, fullname, photo) VALUES (:username, :password, :phone, :fullname, :photo)');
+                    $insert->execute([
+                        'username' => $newUsername,
+                        'password' => password_hash($plainPassword, PASSWORD_DEFAULT),
+                        'phone' => $phone,
+                        'fullname' => $name,
+                        'photo' => $photoPath,
+                    ]);
+                    $_SESSION['success'] = 'Administrator account added.';
+                } catch (PDOException $exception) {
+                    error_log('EMS administrator creation failed: ' . $exception->getMessage());
+                    $_SESSION['error'] = 'The account could not be created. Please try again.';
+                }
+            }
+        }
     }
-
-
-if(isset($_POST["btncreate"]))
-{
-
-$username = $_POST['txtusername'];
-$name = $_POST['txtfullname'];
-$password = $_POST['txtpassword'];
-$phone = $_POST['txtphone'];
-
-$file_type = $_FILES['avatar']['type']; //returns the mimetype
-$allowed = array("image/jpg", "image/gif","image/jpeg", "image/webp","image/png");
-if(!in_array($file_type, $allowed)) {
-$_SESSION['error'] ='Only jpg,jpeg,Webp, gif, and png files are allowed. ';
-
-// exit();
-
-}else{
-$image= addslashes(file_get_contents($_FILES['avatar']['tmp_name']));
-$image_name= addslashes($_FILES['avatar']['name']);
-$image_size= getimagesize($_FILES['avatar']['tmp_name']);
-move_uploaded_file($_FILES["avatar"]["tmp_name"],"../uploadImage/Profile/" . $_FILES["avatar"]["name"]);
-$location="uploadImage/Profile/" . $_FILES["avatar"]["name"];
-
-///check if username already exist
-$stmt = $dbh->prepare("SELECT * FROM users WHERE username=?");
-$stmt->execute([$username]);
-$user = $stmt->fetch();
-
-if ($user) {
-$_SESSION['error'] ='Username Already Exist in our Database ';
-
-} else {
- //Add User details
-$sql = 'INSERT INTO users(username,password,phone,fullname,photo) VALUES(:username,:password,:phone,:fullname,:photo)';
-$statement = $dbh->prepare($sql);
-$statement->execute([
-	':username' => $username,
-	':password' => $password,
-  ':phone' => $phone,
-	':fullname' => $name,
-	':photo' => $location
-
-]);
-if ($statement){
-	$_SESSION['success'] ='User Added Successfully';
-}else{
-  $_SESSION['error'] ='Problem Adding User';
 }
-}
-}
-}
-
-
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -80,6 +85,7 @@ if ($statement){
   <link rel="stylesheet" href="plugins/jqvmap/jqvmap.min.css">
   <!-- Theme style -->
   <link rel="stylesheet" href="dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="../css/modern-ems.css">
   <!-- overlayScrollbars -->
   <link rel="stylesheet" href="plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
   <!-- Daterange picker -->
@@ -191,6 +197,7 @@ if ($statement){
               <!-- /.card-header -->
               <!-- form start -->
               <form  action="" method="POST" enctype="multipart/form-data">
+                  <input type="hidden" name="csrf_token" value="<?php echo ems_e(ems_csrf_token()); ?>">
                 <div class="card-body">
 
 
@@ -204,7 +211,7 @@ if ($statement){
                   </div>
                   <div class="form-group">
                     <label for="exampleInputPassword1">Password</label>
-                    <input type="password" class="form-control" name="txtpassword" id="exampleInputPassword1" size="77" value="<?php if (isset($_POST['txtpassword']))?><?php echo $_POST['txtpassword']; ?>" placeholder="Enter Password">
+                    <input type="password" class="form-control" name="txtpassword" id="exampleInputPassword1" size="77" autocomplete="new-password" required minlength="12" maxlength="128" placeholder="At least 12 characters">
                   </div>
 
            <div class="form-group">

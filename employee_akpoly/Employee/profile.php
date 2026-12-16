@@ -21,6 +21,7 @@ if(empty($_SESSION['login_email']))
     <link href="font-awesome/css/font-awesome.css" rel="stylesheet">
     <link href="css/animate.css" rel="stylesheet">
     <link href="css/style.css" rel="stylesheet">
+    <link href="../css/modern-ems.css" rel="stylesheet">
     <link rel="icon" type="image/png" sizes="16x16" href="../<?php echo $logo;?>">
 </head>
 
@@ -137,14 +138,6 @@ if(empty($_SESSION['login_email']))
 
 
 
-									<div class="feed-element">
-                                        <a href="#" class="pull-left">
-                                        </a>
-                                        <div class="media-body ">
-                                            <small class="pull-right text-navy"></small>
-                                            <strong>Password :</strong>                    <?php echo $rowaccess['password'];   ?>  <br>
-                                        </div>
-                                    </div>
                                     <div class="feed-element">
                                         <a href="#" class="pull-left">
                                         </a>

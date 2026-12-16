@@ -31,11 +31,11 @@ CREATE TABLE `tblemployee` (
   `id` int(11) NOT NULL,
   `employeeID` varchar(150) NOT NULL,
   `fullname` varchar(300) NOT NULL,
-  `password` varchar(15) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `sex` varchar(10) NOT NULL,
   `email` varchar(100) NOT NULL,
   `dob` varchar(30) NOT NULL,
-  `phone` varchar(12) NOT NULL,
+  `phone` varchar(30) NOT NULL,
   `address` varchar(100) DEFAULT NULL,
   `qualification` varchar(100) NULL,
   `dept` varchar(100) NOT NULL,
@@ -43,7 +43,7 @@ CREATE TABLE `tblemployee` (
   `date_appointment` varchar(20) NOT NULL,
   `basic_salary` varchar(60) NOT NULL,
   `gross_pay` varchar(60) NOT NULL,
-  `status` varchar(1) NOT NULL,
+  `status` varchar(20) NOT NULL,
   `leave_status` varchar(20) NOT NULL,
   `photo` varchar(5000) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
@@ -52,8 +52,7 @@ CREATE TABLE `tblemployee` (
 -- Dumping data for table `tblemployee`
 --
 
-INSERT INTO `tblemployee` (`id`, `employeeID`, `fullname`, `password`, `sex`, `email`, `dob`, `phone`, `address`, `qualification`, `dept`, `employee_type`, `date_appointment`, `basic_salary`, `gross_pay`, `status`, `leave_status`, `photo`) VALUES
-(7, 'STAFF/FKP/2023/4860', 'Ndueso Akpabio', 'escobar2012', 'Male', 'newleastpaysolution@gmail.com', '12/9/1980', '08067361023', '12 Ikono rd', 'Msc', 'Bursary', 'Academic', '9/9/2023', '21000', '25000', '1', 'Pending', 'uploadImage/Profile/2.png');
+-- No sample employee records or personal details are seeded.
 
 -- --------------------------------------------------------
 
@@ -75,8 +74,7 @@ CREATE TABLE `tblleave` (
 -- Dumping data for table `tblleave`
 --
 
-INSERT INTO `tblleave` (`ID`, `email`, `leaveID`, `start_date`, `end_date`, `reason`, `status`) VALUES
-(14, 'newleastpaysolution@gmail.com', '2023399', '2023-10-29', '2023-11-15', 'Maternity Leave', 'Approved');
+-- No sample leave requests are seeded.
 
 -- --------------------------------------------------------
 
@@ -86,7 +84,7 @@ INSERT INTO `tblleave` (`ID`, `email`, `leaveID`, `start_date`, `end_date`, `rea
 
 CREATE TABLE `users` (
   `username` varchar(12) NOT NULL,
-  `password` varchar(15) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `phone` varchar(14) NOT NULL,
   `fullname` varchar(34) NOT NULL,
   `photo` varchar(4000) NOT NULL
@@ -96,8 +94,7 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`username`, `password`, `phone`, `fullname`, `photo`) VALUES
-('admin', 'admin123', '0905656', 'Caroline Bassey', 'uploadImage/Profile/User.png');
+-- Create the first administrator using a password_hash() value after importing this schema.
 
 --
 -- Indexes for dumped tables

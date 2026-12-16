@@ -1,145 +1,106 @@
-<!DOCTYPE html>
-<html>
-<meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title> EMS</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="P" />
-    <meta name="keywords" content="" />
-    <meta content="" name="author" />
-
-    <!-- Pixeden Icon -->
-    <link rel="stylesheet" type="text/css" href="css/pe-icon-7.css" />
-
-    <!--Slider-->
-    <link rel="stylesheet" href="css/owl.carousel.min.css" />
-    <link rel="stylesheet" href="css/owl.theme.default.min.css" />
-
-    <!-- css -->
-    <link href="css/bootstrap.min.css" rel="stylesheet" type="text/css" />
-    <link href="css/materialdesignicons.min.css" rel="stylesheet" type="text/css" />
-    <link href="css/style.css" rel="stylesheet" type="text/css" />
-	<link rel="icon" type="image/png" sizes="16x16" href="image/logo.png">
-    
-    <link rel="stylesheet" type="text/css" href="app-assets/vendors/css/toastr.css">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b3a">
+  <meta name="description" content="A clear, connected place to manage people, leave and everyday HR tasks.">
+  <title>EMS — Employee Management System</title>
+  <link rel="icon" type="image/png" href="image/logo.png">
+  <link rel="stylesheet" href="css/modern-ems.css">
 </head>
-<body style="height:100vh;" class="d-flex flex-column">
-    <!-- Loader -->
-    <div id="preloader">
-        <div id="status">
-            <div class="sk-chase">
-                <div class="sk-chase-dot"></div>
-                <div class="sk-chase-dot"></div>
-                <div class="sk-chase-dot"></div>
-                <div class="sk-chase-dot"></div>
-                <div class="sk-chase-dot"></div>
-                <div class="sk-chase-dot"></div>
-            </div>
-        </div>
+<body class="ems-public">
+  <header class="ems-topbar">
+    <div class="ems-container ems-topbar-inner">
+      <a class="ems-brand" href="index.html" aria-label="EMS home">
+        <img src="image/logo.png" alt="EMS logo">
+        <span>EMS<small>People, made simpler</small></span>
+      </a>
+      <nav class="ems-nav" aria-label="Main navigation">
+        <a href="#platform">Platform</a>
+        <a href="#features">Features</a>
+        <a href="Account/registration.php">Create account</a>
+        <a class="ems-nav-cta" href="Account/Login.php">Sign in <span aria-hidden="true">↗</span></a>
+      </nav>
     </div>
+  </header>
 
-    <!--Navbar Start-->
-    <nav class="navbar navbar-expand-lg fixed-top navbar-custom sticky sticky-dark nav-light">
-        <div class="container">
-            <!-- LOGO -->
-            <a class="navbar-brand logo" href="index.html">
-                <img src="image/logo.png" alt="" class="logo-dark" height="51">
-                <img src="image/logo.png" alt="" class="logo-light" height="81">
-            </a>
-            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
-                <i class="mdi mdi-menu"></i>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarCollapse">
-                <ul class="navbar-nav ml-auto navbar-center" id="mySidenav">
-                    <li class="nav-item active">
-                        <a href="#home" class="nav-link">Home</a>
-                    </li>
-                                   <li class="nav-item">
-                        <a href="Account/registration.php" class="nav-link">Employee Registration</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="Employee/index.php" class="nav-link">Employee Dashboard</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="Admin/index.php">Admin Dashboard</a>
-                    </li>
-                </ul>
-            </div>
+  <main>
+    <section class="ems-hero" id="platform">
+      <div class="ems-container ems-hero-grid">
+        <div>
+          <span class="ems-eyebrow"><i></i> Employee management, made clearer</span>
+          <h1>People first.<br><em>Work flows better.</em></h1>
+          <p class="ems-hero-copy">One thoughtful workspace for employee profiles, leave requests and the everyday details that keep a team moving.</p>
+          <div class="ems-actions">
+            <a class="ems-button ems-button-light" href="Account/Login.php">Open employee portal <span aria-hidden="true">→</span></a>
+            <a class="ems-button ems-button-outline" href="Admin/login.php">HR administrator</a>
+          </div>
+          <p class="ems-hero-note">A simpler way to stay connected to your work life.</p>
         </div>
-    </nav>
-    <!-- Navbar End -->
-    
-<section class="hero-7-bg position-relative bg-gradient-primary" id="home">
-    <div class="hero-7-bg-overlay"></div>
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-6">
-                <div class="hero-title">
-                    <h1 class="hero-7-title">
-                        <span class="text-wrapper">
-                            <span class="text-light font-weight-normal">Employee Management System </span>                        </span>                    </h1>
-                    <p class="text-light-70 mb-4 pb-2">
-                    Employee management is the process by which employers ensure workers perform their jobs to the 
-                    best of their abilities so as to achieve business goals. It typically entails building and maintaining 
-                    healthy relationships with employees, as well as monitoring their daily labor and measuring progress. 
-                    In this way, employers can identify opportunities for improvement and recognize achievements.
-                        
-                    </p>
-                </div>
-            </div>
 
-            <div class="col-lg-5 offset-lg-1">
-                <div class="hero-login-form mx-auto p-4 rounded mt-5 mt-lg-0 bg-white">
-                    <div class="text-center">
-                        <h5 class="form-title mb-4">A Case study of Foundation Polytechnic, Ikot Ekpene</h5>
-                    </div>
-                    <img src="images/img1.jpg" alt="" class="img-fluid mx-auto d-block">
-                </div>
+        <div class="ems-preview-wrap" aria-label="Preview of the EMS employee dashboard">
+          <div class="ems-preview-glow"></div>
+          <div class="ems-preview">
+            <div class="ems-preview-top"><span>EMS workspace</span><span>Employee portal</span></div>
+            <div class="ems-preview-content">
+              <div class="ems-preview-heading"><div><strong>Good morning</strong><br><small>Your work, at a glance</small></div><small>Today</small></div>
+              <div class="ems-preview-stats">
+                <div class="ems-preview-stat"><small>Employee ID</small><strong>••• 204</strong><i>Personal profile</i></div>
+                <div class="ems-preview-stat"><small>Leave requests</small><strong>02</strong><i>Track in one place</i></div>
+                <div class="ems-preview-stat"><small>Profile</small><strong>✓</strong><i>Ready to review</i></div>
+              </div>
+              <div style="margin-top:20px;color:#78839a;font-size:10px;font-weight:700;">YOUR WORKSPACE</div>
+              <div class="ems-preview-row"><span class="ems-avatar-dot">LV</span><span><strong>Leave requests</strong><small>Apply and follow request status</small></span><span class="ems-status">Available</span></div>
+              <div class="ems-preview-row"><span class="ems-avatar-dot" style="color:#258b72;background:#e5f7f1;">AI</span><span><strong>EMS Assistant</strong><small>Get help with everyday HR tasks</small></span><span class="ems-status">Ready</span></div>
+              <div class="ems-preview-row"><span class="ems-avatar-dot" style="color:#a36b16;background:#fff4df;">PR</span><span><strong>Profile details</strong><small>Keep your information up to date</small></span><span class="ems-status">Secure</span></div>
             </div>
+          </div>
         </div>
-    </div>
-    
-</section>
-
-
-
-
-    <!-- Footer Start -->
-    <section class="footer pt-0 mt-auto">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="text-center footer-alt my-1">
-                        <p class="f-15">
-                            <?php include('inc/footer2.php') ; ?>
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
+      </div>
     </section>
-    <!-- Footer End -->
-    <!-- javascript -->
-    <script src="js/jquery.min.js"></script>
-    <script src="js/bootstrap.bundle.min.js"></script>
-    <script src="js/jquery.easing.min.js"></script>
-    <!-- anime -->
-    <script src="js/anime.min.js"></script>
-    <!-- COUNTER -->
-    <!-- carousel -->
-    <script src="js/owl.carousel.min.js"></script>
-    <!-- Main Js -->
-    <script src="js/app.js"></script>
-    
-    <script src="js/site.js"></script>
-    <script src="js/general.js"></script>
-    <script src="app-assets/vendors/js/toastr.min.js" type="text/javascript"></script>
-    <script src="lib/jquery-validation/dist/jquery.validate.js"></script>
-    
-</body>
 
-<!-- Mirrored from verify.waeconline.org.ng/ by HTTrack Website Copier/3.x [XR&CO'2014], Thu, 16 Nov 2023 15:19:10 GMT -->
+    <section class="ems-section" id="features">
+      <div class="ems-container">
+        <div class="ems-section-heading">
+          <small>Made for everyday work</small>
+          <h2>The people essentials, in one place.</h2>
+          <p>Spend less time looking for information and more time focused on people. EMS brings the core employee workflows together in a clear, approachable portal.</p>
+        </div>
+        <div class="ems-feature-grid">
+          <article class="ems-feature">
+            <div class="ems-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0M17 5.2a3.4 3.4 0 0 1 0 6.6m1 2.5a5.2 5.2 0 0 1 3.2 4.8"/></svg></div>
+            <h3>Employee profiles</h3><p>Keep essential work details and contact information easy to find and update.</p>
+          </article>
+          <article class="ems-feature">
+            <div class="ems-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 9h18m-13 5h3m-3 4h7"/></svg></div>
+            <h3>Leave, with less friction</h3><p>Submit time away, review previous requests and follow decisions from your portal.</p>
+          </article>
+          <article class="ems-feature">
+            <div class="ems-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 14 8l5.5-2-2 5.5L22 14l-5 2 2 5.5-5.5-2L11 24l-2-5-5.5 2L5 15.5 0 13l5-2L3 5.5l5.5 2L11 2z" transform="translate(1 -1) scale(.92)"/><path d="M12 8v8m-4-4h8"/></svg></div>
+            <h3>EMS AI Assistant</h3><p>Ask for help with HR workflows, find the right portal page and draft routine messages.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="ems-section ems-section-alt">
+      <div class="ems-container">
+        <div class="ems-section-heading"><small>Get started</small><h2>Your role, your workspace.</h2><p>Choose the portal that fits your work.</p></div>
+        <div class="ems-role-grid">
+          <article class="ems-role-card"><div><h3>Employee portal</h3><p>Manage your profile, leave and HR questions.</p></div><a class="ems-button" href="Account/Login.php">Sign in <span aria-hidden="true">→</span></a></article>
+          <article class="ems-role-card"><div><h3>HR administrator</h3><p>Review leave activity and manage the workspace.</p></div><a class="ems-button ems-button-muted" href="Admin/login.php">Admin sign in <span aria-hidden="true">→</span></a></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ems-footer">
+    <div class="ems-container ems-footer-inner">
+      <a class="ems-brand" href="index.html"><img src="image/logo.png" alt=""><span>EMS<small>People, made simpler</small></span></a>
+      <span>Employee Management System</span>
+      <a href="Account/registration.php">Create an employee account</a>
+    </div>
+  </footer>
+</body>
 </html>

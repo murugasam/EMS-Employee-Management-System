@@ -1,156 +1,80 @@
 <?php
-include('../inc/topbar.php');
+require_once __DIR__ . '/../inc/security.php';
+require_once __DIR__ . '/../database/connect.php';
 
-if(isset($_POST['btnlogin'])){
+if (!empty($_SESSION['login_email'])) {
+    header('Location: ../Employee/index.php');
+    exit;
+}
+if (!empty($_SESSION['admin-username'])) {
+    header('Location: ../Admin/index.php');
+    exit;
+}
 
-//Get Date
-date_default_timezone_set('Africa/Lagos');
-$current_date = date('Y-m-d h:i:s');    
+$error = '';
+$email = '';
+$flash = ems_take_flash();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = trim((string) ($_POST['email'] ?? ''));
+    $password = (string) ($_POST['password'] ?? '');
 
-$email = $_POST['txtemail'];
-$password = $_POST['txtpassword'];
+    if (!ems_valid_csrf($_POST['csrf_token'] ?? null)) {
+        $error = 'This form has expired. Refresh the page and try again.';
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
+        $error = 'Enter a valid email address and password.';
+    } else {
+        $statement = $dbh->prepare('SELECT email, password FROM tblemployee WHERE email = :email LIMIT 1');
+        $statement->execute(['email' => $email]);
+        $employee = $statement->fetch();
 
-$sql = "SELECT * FROM tblemployee WHERE email='".$email."' and password = '".$password."'";
-$result = mysqli_query($conn,$sql);
+        if ($employee && ems_verify_password($password, (string) $employee['password'])) {
+            if (ems_is_legacy_password((string) $employee['password'])) {
+                $upgrade = $dbh->prepare('UPDATE tblemployee SET password = :password WHERE email = :email');
+                $upgrade->execute(['password' => password_hash($password, PASSWORD_DEFAULT), 'email' => $employee['email']]);
+            }
+            session_regenerate_id(true);
+            unset($_SESSION['admin-username']);
+            $_SESSION['login_email'] = $employee['email'];
+            header('Location: ../Employee/index.php');
+            exit;
+        }
+        $error = 'We couldn’t sign you in with those details. Check them and try again.';
+    }
+}
 
-if (mysqli_num_rows($result) > 0) {
-    // output data of each row
-   ($row = mysqli_fetch_assoc($result));
-       $_SESSION["login_email"] = $row['email'];
-          
-  header("Location: ../Employee/index.php"); 
-  }else { 
-  $_SESSION['error']=' Wrong Email Address and Password';
-  }
-  }
-  ?>
-  
-<!DOCTYPE html>
+$emsAuthHeading = 'Good to have you back.';
+$emsAuthCopy = 'Sign in to manage your profile, take care of leave requests and get support when you need it.';
+?>
+<!doctype html>
 <html lang="en">
-
-<!-- Mirrored from verify.waeconline.org.ng/Individual/Login by HTTrack Website Copier/3.x [XR&CO'2014], Thu, 16 Nov 2023 15:20:35 GMT -->
-<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Login - Foundation Polytechnic, Ikot Ekpene</title>
-    <link rel="stylesheet" type="text/css" href="../css/bootstrap.min.css">
-    <link rel="stylesheet" type="text/css" href="../css/fontawesome-all.min.css">
-    <link rel="stylesheet" type="text/css" href="../css/iofrm-style.css">
-    <link rel="stylesheet" type="text/css" href="../css/iofrm-theme13.css">
-    <link href="../css/auth.css" rel="stylesheet" />
-    <link href="../css/singlesided.css" rel="stylesheet" />
-    <link rel="icon" type="image/png" sizes="16x16" href="../image/logo.jpeg">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b3a">
+  <title>Employee sign in · EMS</title>
+  <link rel="icon" href="../image/logo.png">
+  <link rel="stylesheet" href="../css/modern-ems.css">
 </head>
-<body style="height:100vh;overflow-y:auto;" class="d-flex flex-column">
-        <div class="form-body">
-            <div class="row">
-
-                <div class="form-holder">
-                    <div class="aa"></div>
-                    <div class="bb"></div>
-
-                    <div class="form-content h-100">
-                        <div class="form-items card" style="z-index:100">
-                            <img class="logo-size card-img-top w-auto" src="../image/logo.png" height="100" alt="">
-                            <div class="card-header d-flex flex-wrap">
-                                <a href="../index.html" style="z-index: 3;" class="btn p-2 btn-outline-primary mr-auto d-inline-flex align-items-center"><i class="fas fa-home fa-2x" title="home"></i></a><h2 class="mr-auto">Employee Login</h2><div class="ml-auto"></div>
-                            </div>
-                            <div class="card-body">
-                            <form method="post" action="">
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div class="form-group">
-                                            <input class="form-control" type="email" placeholder="Email Address" required id="txtemail" name="txtemail" value="">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div class="form-group">
-                                            <input class="form-control" type="password" placeholder="Password" required id="txtpassword" name="txtpassword">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="d-flex flex-wrap">
-                                    <div class="form-button d-flex flex-wrap">
-                                        <button name="btnlogin" type="submit" class="btn btn-dark">Login</button>
-                                    </div>
-                                    <div>
-                                        <p>Not an Employee Yet? <a href="registration.php">Register Here</a></p>
-                                    </div>
-                                </div>
-
-                        </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    <section class="footer pt-0 mt-auto bg-dark">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="text-center footer-alt my-1">
-                        <p class="f-15">
-                        <?php include('../inc/footer2.php') ; ?>
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <script type="text/javascript" src="../js/jquery.min.js"></script>
-    <script type="text/javascript" src="../js/popper.min.js"></script>
-    <script type="text/javascript" src="../js/bootstrap.min.js"></script>
-    <script type="text/javascript" src="../js/main.js"></script>
-
-
-
-
-    <link rel="stylesheet" href="../css/popup_style.css">
-<?php if(!empty($_SESSION['success'])) {  ?>
-<div class="popup popup--icon -success js_success-popup popup--visible">
-  <div class="popup__background"></div>
-  <div class="popup__content">
-    <h3 class="popup__content__title">
-      <strong>Success</strong> 
-    </h1>
-    <p><?php echo $_SESSION['success']; ?></p>
-    <p>
-      <button class="button button--success" data-for="js_success-popup">Close</button>
-    </p>
+<body>
+  <div class="ems-auth-page">
+    <?php require __DIR__ . '/../inc/auth-aside.php'; ?>
+    <main class="ems-auth-main">
+      <section class="ems-auth-card" aria-labelledby="auth-title">
+        <a class="ems-brand" href="../index.html"><img src="../image/logo.png" alt="EMS logo"><span>EMS<small>Employee portal</small></span></a>
+        <h2 class="ems-auth-title" id="auth-title">Welcome back</h2>
+        <p class="ems-auth-subtitle">Sign in with your employee account to continue.</p>
+        <?php if ($flash): ?><div class="ems-alert ems-alert-success" role="status"><?= ems_e($flash['message']) ?></div><?php endif; ?>
+        <?php if ($error !== ''): ?><div class="ems-alert" role="alert"><?= ems_e($error) ?></div><?php endif; ?>
+        <form class="ems-form" method="post" action="" autocomplete="on">
+          <input type="hidden" name="csrf_token" value="<?= ems_e(ems_csrf_token()) ?>">
+          <div class="ems-field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="username" placeholder="you@company.com" value="<?= ems_e($email) ?>" required maxlength="100"></div>
+          <div class="ems-field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required maxlength="128"></div>
+          <button class="ems-button ems-auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="ems-auth-links"><span>New to EMS? <a href="registration.php">Create an account</a></span><a href="../Admin/login.php">HR administrator →</a></div>
+        <div class="ems-security-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Your account is protected by secure sign-in. If you need access, contact your EMS administrator.</span></div>
+      </section>
+    </main>
   </div>
-</div>
-<?php unset($_SESSION["success"]);  
-} ?>
-<?php if(!empty($_SESSION['error'])) {  ?>
-<div class="popup popup--icon -error js_error-popup popup--visible">
-  <div class="popup__background"></div>
-  <div class="popup__content">
-    <h3 class="popup__content__title">
-      <strong>Error</strong> 
-    </h1>
-    <p><?php echo $_SESSION['error']; ?></p>
-    <p>
-      <button class="button button--error" data-for="js_error-popup">Close</button>
-    </p>
-  </div>
-</div>
-<?php unset($_SESSION["error"]);  } ?>
-    <script>
-      var addButtonTrigger = function addButtonTrigger(el) {
-  el.addEventListener('click', function () {
-    var popupEl = document.querySelector('.' + el.dataset.for);
-    popupEl.classList.toggle('popup--visible');
-  });
-};
-
-Array.from(document.querySelectorAll('button[data-for]')).
-forEach(addButtonTrigger);
-    </script>
-
 </body>
 </html>

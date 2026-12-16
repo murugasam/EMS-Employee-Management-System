@@ -1,271 +1,170 @@
-<?php 
-include('../inc/topbar.php'); 
+<?php
+require_once __DIR__ . '/../inc/security.php';
+require_once __DIR__ . '/../database/connect.php';
 
-    if(isset($_POST["btnsubmit"])){
-         
-    $employeeID= 'STAFF/FKP/'.date("Y").'/'.rand(1000,5009);  
-    $sql = 'INSERT INTO tblemployee(employeeID,fullname,password,sex,email,dob,phone,address,qualification,dept,employee_type,date_appointment,basic_salary,status,leave_status,photo) VALUES(:employeeID,:fullname,:password,:sex,:email,:dob,:phone,:address,:qualification,:dept,:employee_type,:date_appointment,:basic_salary,:status,:leave_status,:photo)';
-    $statement = $dbh->prepare($sql);
-    $statement->execute([
-        'employeeID' => $employeeID,
-        'fullname' => $_POST['txtfullname'],
-        'password' => $_POST['txtpassword'],
-        'sex' => $_POST['cmdsex'],
-        'email' => $_POST['txtemail'],
-        'dob' =>'', // replace with real value if available
-        'phone' => $_POST['txtphone'],
-        'address' =>$_POST['address'], // replace with real value if available
-        'qualification' => $_POST['qualification'], // same
-        'dept' => $_POST['cmddept'],
-        'employee_type' => $_POST['cmdemployeetype'],
-        'date_appointment' => '', // replace accordingly
-        'basic_salary' => $_POST['txtbasic_salary'],
-        'status' => 'Active', // or your logic
-        'leave_status' => 'Not on Leave', // or your logic
-        'photo' =>$_POST['photo'], // default photo or uploaded one
-    ]);
-    
-    if ($statement){
-      $_SESSION['success']='Registration was Successful';
+if (!empty($_SESSION['login_email'])) {
+    header('Location: ../Employee/index.php');
+    exit;
+}
+
+$error = '';
+$values = [
+    'fullname' => '', 'email' => '', 'sex' => '', 'dob' => '', 'phone' => '',
+    'dept' => '', 'employee_type' => '', 'qualification' => '', 'basic_salary' => '', 'address' => '',
+];
+$departments = ['HR', 'IT', 'Accounts', 'Admin', 'Operations', 'Academic', 'Bursary'];
+$employmentTypes = ['Full-Time', 'Part-time', 'Internship', 'Work from home'];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    foreach ($values as $key => $_) {
+        $values[$key] = trim((string) ($_POST[$key] ?? ''));
+    }
+    $password = (string) ($_POST['password'] ?? '');
+    $confirmPassword = (string) ($_POST['confirm_password'] ?? '');
+
+    if (!ems_valid_csrf($_POST['csrf_token'] ?? null)) {
+        $error = 'This form has expired. Refresh the page and try again.';
+    } elseif (strlen($values['fullname']) < 2 || strlen($values['fullname']) > 300) {
+        $error = 'Enter your full name (2–120 characters).';
+    } elseif (!filter_var($values['email'], FILTER_VALIDATE_EMAIL) || strlen($values['email']) > 100) {
+        $error = 'Enter a valid work email address.';
+    } elseif (strlen($password) < 10 || strlen($password) > 128) {
+        $error = 'Choose a password between 10 and 128 characters.';
+    } elseif (!hash_equals($password, $confirmPassword)) {
+        $error = 'Your passwords do not match.';
+    } elseif (!in_array($values['sex'], ['Male', 'Female'], true)) {
+        $error = 'Choose an option for sex.';
+    } elseif (!in_array($values['dept'], $departments, true) || !in_array($values['employee_type'], $employmentTypes, true)) {
+        $error = 'Choose a department and employment type.';
+    } elseif ($values['dob'] === '' || strtotime($values['dob']) === false || strtotime($values['dob']) > time()) {
+        $error = 'Enter a valid date of birth.';
+    } elseif ($values['phone'] === '' || strlen($values['phone']) > 30) {
+        $error = 'Enter a valid phone number.';
+    } elseif (!is_numeric($values['basic_salary']) || (float) $values['basic_salary'] < 0 || (float) $values['basic_salary'] > 999999999) {
+        $error = 'Enter a valid basic salary.';
+    } elseif (strlen($values['address']) > 100 || strlen($values['qualification']) > 100) {
+        $error = 'Address or qualification is too long.';
     } else {
-     $_SESSION['error']='Something went Wrong';
+        $checkEmail = $dbh->prepare('SELECT 1 FROM tblemployee WHERE email = :email LIMIT 1');
+        $checkEmail->execute(['email' => $values['email']]);
+        if ($checkEmail->fetchColumn()) {
+            $error = 'An account with that email already exists. Sign in or contact your administrator.';
+        }
+    }
 
+    $uploadedPhoto = null;
+    if ($error === '' && isset($_FILES['photo']) && $_FILES['photo']['error'] !== UPLOAD_ERR_NO_FILE) {
+        if ($_FILES['photo']['error'] !== UPLOAD_ERR_OK || $_FILES['photo']['size'] > 3 * 1024 * 1024) {
+            $error = 'Choose an image smaller than 3 MB.';
+        } else {
+            $imageInfo = @getimagesize($_FILES['photo']['tmp_name']);
+            $allowedMimes = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+            $mime = $imageInfo['mime'] ?? '';
+            if (!isset($allowedMimes[$mime])) {
+                $error = 'Upload a JPG, PNG or WebP image.';
+            } else {
+                $photoName = bin2hex(random_bytes(16)) . '.' . $allowedMimes[$mime];
+                $photoDirectory = __DIR__ . '/../uploadImage/Profile';
+                if (!is_dir($photoDirectory) && !mkdir($photoDirectory, 0755, true) && !is_dir($photoDirectory)) {
+                    $error = 'Photo upload is unavailable right now.';
+                } elseif (!move_uploaded_file($_FILES['photo']['tmp_name'], $photoDirectory . '/' . $photoName)) {
+                    $error = 'We could not save that photo. Please try again.';
+                } else {
+                    $uploadedPhoto = 'uploadImage/Profile/' . $photoName;
+                }
+            }
+        }
+    }
+
+    if ($error === '') {
+        $employeeId = 'EMS/' . date('Y') . '/' . strtoupper(bin2hex(random_bytes(3)));
+        $photoPath = $uploadedPhoto ?? 'uploadImage/Profile/default.png';
+        try {
+            $insert = $dbh->prepare(
+                'INSERT INTO tblemployee
+                    (employeeID, fullname, password, sex, email, dob, phone, address, qualification, dept,
+                     employee_type, date_appointment, basic_salary, gross_pay, status, leave_status, photo)
+                 VALUES
+                    (:employeeID, :fullname, :password, :sex, :email, :dob, :phone, :address, :qualification, :dept,
+                     :employee_type, :date_appointment, :basic_salary, :gross_pay, :status, :leave_status, :photo)'
+            );
+            $insert->execute([
+                'employeeID' => $employeeId,
+                'fullname' => $values['fullname'],
+                'password' => password_hash($password, PASSWORD_DEFAULT),
+                'sex' => $values['sex'],
+                'email' => $values['email'],
+                'dob' => $values['dob'],
+                'phone' => $values['phone'],
+                'address' => $values['address'],
+                'qualification' => $values['qualification'],
+                'dept' => $values['dept'],
+                'employee_type' => $values['employee_type'],
+                'date_appointment' => date('Y-m-d'),
+                'basic_salary' => number_format((float) $values['basic_salary'], 2, '.', ''),
+                'gross_pay' => number_format((float) $values['basic_salary'], 2, '.', ''),
+                'status' => '1',
+                'leave_status' => 'Not on Leave',
+                'photo' => $photoPath,
+            ]);
+            ems_set_flash('success', 'Your employee account is ready. Sign in with your new details.');
+            header('Location: Login.php');
+            exit;
+        } catch (PDOException $exception) {
+            if ($uploadedPhoto !== null && is_file(__DIR__ . '/../' . $uploadedPhoto)) {
+                @unlink(__DIR__ . '/../' . $uploadedPhoto);
+            }
+            error_log('EMS employee registration failed: ' . $exception->getMessage());
+            $error = 'We could not create your account. Please check your details and try again.';
+        }
     }
 }
+
+$emsAuthHeading = 'Your work life, all in one place.';
+$emsAuthCopy = 'Create an employee account to manage your information, follow leave requests and use the EMS assistant.';
 ?>
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<!-- Mirrored from verify.waeconline.org.ng/Individual/IndividualRegistration by HTTrack Website Copier/3.x [XR&CO'2014], Thu, 16 Nov 2023 15:21:15 GMT -->
-<!-- Added by HTTrack -->
-<meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Registration - <?php echo $sitename ;?></title>
-    <link rel="stylesheet" type="text/css" href="../css/bootstrap.min.css">
-    <link rel="stylesheet" type="text/css" href="../css/fontawesome-all.min.css">
-    <link rel="stylesheet" type="text/css" href="../css/iofrm-style.css">
-    <link rel="stylesheet" type="text/css" href="../css/iofrm-theme13.css">
-    <link href="../css/auth.css" rel="stylesheet" />
-    <link href="../plugin/TelPlugin/build/css/intlTelInput.css" rel="stylesheet" />
-    <link rel="stylesheet" type="text/css" href="../app-assets/vendors/css/switchery.min.css">
-    <link href="../css/doublesided.css" rel="stylesheet" />
-    <link rel="icon" type="image/png" sizes="16x16" href="../image/logo.png">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b3a">
+  <title>Create employee account · EMS</title>
+  <link rel="icon" href="../image/logo.png">
+  <link rel="stylesheet" href="../css/modern-ems.css">
 </head>
-
-<body style="height:100vh;overflow-y:auto;" class="d-flex flex-column">
-
-    <div class="form-body">
-        <div class="row">
-            <div class="img-holder d-flex flex-column">
-                <div class="aa"></div>
-                <div class="bb"></div>
-                <div class="info-holder" style="z-index:4;">
-                    <br />
-                    <a class=" btn btn-outline-light text-white" style="z-index: 10000;position: relative;" href="../index.html">← Home</a>
-
-                </div>
-                <section class="footer pt-0 mt-auto bg-dark" style="z-index:1000">
-                    <div class="container">
-                        <div class="row">
-                            <div class="col-lg-12">
-                                <div class="text-center footer-alt my-1">
-                                    <p class="f-15">
-                                        <?php include('../inc/footer2.php'); ?>
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </div>
-            <div class="form-holder" style="height: 100%;overflow-y: auto; max-height:unset;">
-                <div class="aa"></div>
-                <div class="bb"></div>
-
-                <div class="form-content" style="max-height: unset;">
-
-                    <div class="form-items card" style="z-index:100">
-                    <img src="../image/logo.png" alt="" class="logo-light" height="81">
-
-                        <div class="card-header d-flex flex-wrap">
-                            
-                            <a href="../index.html" style="z-index: 3;" class="btn p-2 btn-outline-primary mr-auto d-inline-flex align-items-center"><i class="fas fa-home fa-2x" title="home"></i></a>
-                            <h4 class="mr-auto my-auto text-center">Employee Registration</h4>
-                            <div class="ml-auto"></div>
-                        </div>
-
-                        <div class="card-body">
-                            <form method="post" id="regForm" class="form form-horizontal" novalidate autocomplete="off" action="">
-                                <div class="form-body">
-                                    <div class="row">
-                                        <div class="col-lg-6 col-md-12 form-group mb-2">
-                                            <div class="controls">
-                                                <input class="form-control" type="text" placeholder="Fullname" required data-validation-required-message="Fullname is required" data-val="true" data-val-required="The Fullname field is required." id="txtsurname" name="txtfullname" value="">
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-6 col-md-12 form-group mb-2">
-                                            <div class="controls">
-                                                <input class="form-control" type="Password" placeholder="Password" autocomplete="off" required data-validation-regex-regex="^(?=.*[A-z])(?=.*[A-Z])(?=.*[0-9])\S{6,12}$" data-validation-regex-message="Password must contain at least an Uppercase, Lowercase and a Number and must be between 6 and 12 digits" data-val="true" data-val-length="You must specify a password between 6 and 12 characters" data-val-length-max="12" data-val-length-min="6" data-val-required="The Password field is required." id="txtpassword" maxlength="12" name="txtpassword">
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-6 col-md-12 form-group mb-2">
-                                            <div class="controls">
-                                            <select class="form-control" required data-validation-required-message="Select Sex " data-val="true" data-val-required="The Sex field is required." id="cmdsex" name="cmdsex">
-                                                    <option value="">Select Sex</option>
-                                                    <option value="Male">Male</option>
-                                                    <option value="Female">Female</option>
-                                            </select>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-6 col-md-12 form-group mb-2">
-                                            <div class="controls">
-                                            <input type="text" autocomplete="off" class="form-control" required data-validation-required-message="Email Address is required" data-validation-regex-regex="([a-zA-Z0-9_\.-]+)@([\da-zA-Z\.-]+)\.([a-zA-Z\.]{2,6})" data-validation-regex-message="Email Address not valid" placeholder="Email Address" data-val="true" data-val-required="The Email field is required." id="txtemail" name="txtemail" value="">
-                                                <span id="error-msg" class="hide"></span>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-6 col-md-12 form-group mb-2">
-                                            <div class="controls">
-                                            <label>Date Of Birth</label>
-                                            <input type="date" name="dob" class="form-control" required>
-                                                <span id="error-msg" class="hide"></span>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-6 col-md-12 form-group mb-2">
-                                            <div class="controls">
-                                            <input class="form-control" type="text" placeholder="Mobile Number" required data-validation-required-message="Mobile Number is required" data-val="true" data-val-required="The Phone field is required." id="txtphone" name="txtphone" value="">
-                                                <span id="error-msg" class="hide"></span>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-6 col-md-12 form-group mb-2">
-                                            <div class="controls">
-                                            <select class="form-control" required data-validation-required-message="Select Employee Department" data-val="true" data-val-required="The Employee Department field is required." id="cmddept" name="cmddept">
-                                             <option value="">Select Department</option>
-                                             <option value="HR">HR</option>
-                                             <option value="IT">IT</option>
-                                             <option value="Accounts">Accounts</option>
-                                             <option value="Admin">Admin</option>
-                                            </select>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-6 col-md-12 form-group mb-2">
-                                            <div class="controls">
-                                            <select class="form-control" required data-validation-required-message="Select Emplooyee Type" data-val="true" data-val-required="The Employee Type field is required." id="cmdemployeetype" name="cmdemployeetype">
-                                                    <option value="">Select Employee Type</option>
-                                                    <option value="work from home">work from home</option>
-                                                    <option value="Full-Time">Full-Time</option>
-                                                    <option value="part-time">Internship</option>
-                                            </select>
-                                            </div>                                        
-                                        </div>
-                                        
-                                    </div>                                  
-                                    <div class="row">
-                                    <div class="col-lg-6 col-md-12 form-group mb-2">
-                                            <div class="controls">
-                                            <input class="form-control" type="text" placeholder="Qualification" required data-validation-required-message="Degree required" data-val="true" id="qualification" name="qualification" value="">
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-6 col-md-12 form-group mb-2">
-                                            <div class="controls">
-                                            <input class="form-control" type="number" placeholder="Basic Salary" required data-validation-required-message="Basic Salary is required" data-val="true" data-val-required="The Basic Salary field is required." id="txtbasic_salary" name="txtbasic_salary" value="">
-                                            </div>
-                                        </div>
-                                        <div class="form-group">
-                                            <div class="controls">
-                                            <label>UploadPhoto:</label>
-                                            <input type="file" name="photo" class="form-control">
-                                            </div>
-                                        </div>
-                                        <div class="form-group">
-                                            <div class="controls">
-                                            <textarea name="address" class="form-control" placeholder="Address" required></textarea>
-                                            </div>
-                                        </div>
-            
-                                    </div>
-                                    <div class="row d-flex flex-wrap">
-                                        <div class="col-md-5">
-                                            <div class="form-group">
-                                                <button name="btnsubmit" type="submit" class="btn btn-dark">Submit</button>
-                                            </div>
-                                        </div>
-                                        <p>or click<a href="Login.php"> here to login</a> if you have an account</p>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-
-    <script type="text/javascript" src="../js/jquery.min.js"></script>
-    <script type="text/javascript" src="../js/popper.min.js"></script>
-    <script type="text/javascript" src="../js/bootstrap.min.js"></script>
-    <script src="../app-assets/vendors/js/jquery.validate.min.js" type="text/javascript"></script>
-    <script src="../app-assets/vendors/js/jqBootstrapValidation.js" type="text/javascript"></script>
-    <script src="../app-assets/js/form-validation.js" type="text/javascript"></script>
-    <script src="../../www.google.com/recaptcha/api6979.js?render=6Lf3z9wUAAAAAPTC6tPRnbU73Vnq_OGvNHzEgFxi"></script>
-    <script src="../plugin/TelPlugin/build/js/intlTelInput.min.js"></script>
-    <script src="../plugin/TelPlugin/build/js/intlTelInput-jquery.min.js"></script>
-    <script src="../app-assets/vendors/js/switchery.min.js" type="text/javascript"></script>
-    <script src="../app-assets/js/switch.min.js" type="text/javascript"></script>
-    <script src="../js/doublesided.js"></script>
-    
-    <script src="../js/IndividualRegistration.js"></script>
-
-
-
-    <link rel="stylesheet" href="../css/popup_style.css">
-<?php if(!empty($_SESSION['success'])) {  ?>
-<div class="popup popup--icon -success js_success-popup popup--visible">
-  <div class="popup__background"></div>
-  <div class="popup__content">
-    <h3 class="popup__content__title">
-      <strong>Success</strong> 
-    </h1>
-    <p><?php echo $_SESSION['success']; ?></p>
-    <p>
-      <button class="button button--success" data-for="js_success-popup">Close</button>
-    </p>
+<body>
+  <div class="ems-auth-page">
+    <?php require __DIR__ . '/../inc/auth-aside.php'; ?>
+    <main class="ems-auth-main">
+      <section class="ems-auth-card" aria-labelledby="auth-title">
+        <a class="ems-brand" href="../index.html"><img src="../image/logo.png" alt="EMS logo"><span>EMS<small>Employee portal</small></span></a>
+        <h2 class="ems-auth-title" id="auth-title">Create your account</h2>
+        <p class="ems-auth-subtitle">Add your details to get started. Your information stays in the EMS employee system.</p>
+        <?php if ($error !== ''): ?><div class="ems-alert" role="alert"><?= ems_e($error) ?></div><?php endif; ?>
+        <form class="ems-form" method="post" action="" enctype="multipart/form-data" autocomplete="on">
+          <input type="hidden" name="csrf_token" value="<?= ems_e(ems_csrf_token()) ?>">
+          <div class="ems-form-grid">
+            <div class="ems-field ems-full"><label for="fullname">Full name</label><input id="fullname" name="fullname" type="text" autocomplete="name" placeholder="Your full name" value="<?= ems_e($values['fullname']) ?>" required maxlength="120"></div>
+            <div class="ems-field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" value="<?= ems_e($values['email']) ?>" required maxlength="100"></div>
+            <div class="ems-field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="Phone number" value="<?= ems_e($values['phone']) ?>" required maxlength="30"></div>
+            <div class="ems-field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 10 characters" required minlength="10" maxlength="128"></div>
+            <div class="ems-field"><label for="confirm_password">Confirm password</label><input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" placeholder="Enter it again" required minlength="10" maxlength="128"></div>
+            <div class="ems-field"><label for="sex">Sex</label><select id="sex" name="sex" required><option value="">Select</option><option value="Male" <?= $values['sex'] === 'Male' ? 'selected' : '' ?>>Male</option><option value="Female" <?= $values['sex'] === 'Female' ? 'selected' : '' ?>>Female</option></select></div>
+            <div class="ems-field"><label for="dob">Date of birth</label><input id="dob" name="dob" type="date" value="<?= ems_e($values['dob']) ?>" required></div>
+            <div class="ems-field"><label for="dept">Department</label><select id="dept" name="dept" required><option value="">Select department</option><?php foreach ($departments as $department): ?><option value="<?= ems_e($department) ?>" <?= $values['dept'] === $department ? 'selected' : '' ?>><?= ems_e($department) ?></option><?php endforeach; ?></select></div>
+            <div class="ems-field"><label for="employee_type">Employment type</label><select id="employee_type" name="employee_type" required><option value="">Select type</option><?php foreach ($employmentTypes as $type): ?><option value="<?= ems_e($type) ?>" <?= $values['employee_type'] === $type ? 'selected' : '' ?>><?= ems_e($type) ?></option><?php endforeach; ?></select></div>
+            <div class="ems-field"><label for="qualification">Qualification</label><input id="qualification" name="qualification" type="text" placeholder="e.g. BSc, HND" value="<?= ems_e($values['qualification']) ?>" maxlength="100"></div>
+            <div class="ems-field"><label for="basic_salary">Basic salary</label><input id="basic_salary" name="basic_salary" type="number" min="0" step="0.01" placeholder="0.00" value="<?= ems_e($values['basic_salary']) ?>" required></div>
+            <div class="ems-field ems-full"><label for="address">Address</label><textarea id="address" name="address" placeholder="Residential address" maxlength="250" required><?= ems_e($values['address']) ?></textarea></div>
+            <div class="ems-field ems-full"><label for="photo">Profile photo <span class="ems-field-hint">(optional, JPG / PNG / WebP, up to 3 MB)</span></label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
+          </div>
+          <button class="ems-button ems-auth-submit" type="submit">Create employee account <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="ems-auth-links"><span>Already registered? <a href="Login.php">Sign in</a></span><a href="../index.html">Back to home</a></div>
+        <div class="ems-security-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Your password is stored as a secure hash and is never shown in your profile.</span></div>
+      </section>
+    </main>
   </div>
-</div>
-<?php unset($_SESSION["success"]);  
-} ?>
-<?php if(!empty($_SESSION['error'])) {  ?>
-<div class="popup popup--icon -error js_error-popup popup--visible">
-  <div class="popup__background"></div>
-  <div class="popup__content">
-    <h3 class="popup__content__title">
-      <strong>Error</strong> 
-    </h1>
-    <p><?php echo $_SESSION['error']; ?></p>
-    <p>
-      <button class="button button--error" data-for="js_error-popup">Close</button>
-    </p>
-  </div>
-</div>
-<?php unset($_SESSION["error"]);  } ?>
-    <script>
-      var addButtonTrigger = function addButtonTrigger(el) {
-  el.addEventListener('click', function () {
-    var popupEl = document.querySelector('.' + el.dataset.for);
-    popupEl.classList.toggle('popup--visible');
-  });
-};
-
-Array.from(document.querySelectorAll('button[data-for]')).
-forEach(addButtonTrigger);
-    </script>
 </body>
-
-<!-- Mirrored from verify.waeconline.org.ng/Individual/IndividualRegistration by HTTrack Website Copier/3.x [XR&CO'2014], Thu, 16 Nov 2023 15:21:31 GMT -->
-
 </html>

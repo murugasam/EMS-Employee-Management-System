@@ -1,0 +1,11 @@
+# Local database and AI provider settings
+/employee_akpoly/.env
+/employee_akpoly/.env.*
+!/employee_akpoly/.env.example
+
+# Runtime logs and user-uploaded profile images
+/employee_akpoly/error_log
+/employee_akpoly/uploadImage/Profile/*
+!/employee_akpoly/uploadImage/Profile/default.png
+!/employee_akpoly/uploadImage/Profile/User.png
+!/employee_akpoly/uploadImage/Profile/2.png

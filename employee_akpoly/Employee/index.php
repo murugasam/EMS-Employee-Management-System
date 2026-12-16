@@ -1,418 +1,76 @@
 <?php
-include('../inc/topbar.php');
+require_once __DIR__ . '/../inc/topbar.php';
 if (empty($_SESSION['login_email'])) {
-    header("Location: ../Account/login.php");
+    header('Location: ../Account/Login.php');
+    exit;
+}
+if (empty($rowaccess)) {
+    header('Location: logout.php');
+    exit;
 }
 
+$email = (string) $_SESSION['login_email'];
+$countStatement = $dbh->prepare('SELECT COUNT(*) FROM tblleave WHERE email = :email');
+$countStatement->execute(['email' => $email]);
+$leaveCount = (int) $countStatement->fetchColumn();
+$recentStatement = $dbh->prepare('SELECT leaveID, start_date, end_date, status, reason FROM tblleave WHERE email = :email ORDER BY ID DESC LIMIT 5');
+$recentStatement->execute(['email' => $email]);
+$recentLeaves = $recentStatement->fetchAll();
+
+$emsCurrentRole = 'employee';
+$emsActivePage = 'overview';
+$emsDisplayName = $fullname ?: 'Employee';
+$displayDate = date('l, j F Y');
 ?>
-
-
-
-<!DOCTYPE html>
-<html>
-
+<!doctype html>
+<html lang="en">
 <head>
-
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Employee Dashboard|<?php echo $sitename ;?></title>
-
-    <link href="css/bootstrap.min.css" rel="stylesheet">
-    <link href="font-awesome/css/font-awesome.css" rel="stylesheet">
-    <!-- Morris -->
-    <link href="css/plugins/morris/morris-0.4.3.min.css" rel="stylesheet">
-    <!-- Gritter -->
-    <link href="js/plugins/gritter/jquery.gritter.css" rel="stylesheet">
-    <link href="css/animate.css" rel="stylesheet">
-    <link href="css/style.css" rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="16x16" href="../image/logo.jpeg">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Employee workspace · EMS</title>
+  <link rel="icon" href="../image/logo.png">
+  <link rel="stylesheet" href="../css/modern-ems.css">
 </head>
+<body class="ems-app">
+  <?php require __DIR__ . '/../inc/app-sidebar.php'; ?>
+  <main class="ems-main">
+    <header class="ems-app-top"><span class="ems-breadcrumb">Workspace&nbsp; / &nbsp;<strong>Overview</strong></span><div class="ems-top-actions"><a class="ems-top-pill" href="../Assistant/index.php"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3m0 12v3M3 12h3m12 0h3m-12-8 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>Ask EMS AI</a><span class="ems-date-label"><?= ems_e($displayDate) ?></span></div></header>
+    <div class="ems-app-content">
+      <div class="ems-welcome-row"><div><h1>Welcome back, <?= ems_e($fullname ?: 'there') ?></h1><p>Here’s a quick look at your employee workspace.</p></div><a class="ems-button" href="apply_leave.php">Apply for leave <span aria-hidden="true">→</span></a></div>
 
-<body>
+      <section class="ems-stat-grid" aria-label="Employee summary">
+        <article class="ems-stat-card"><span class="ems-stat-label">Employee ID <span class="ems-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4m-4 3h3m5-3h2m-2 3h2"/></svg></span></span><strong class="ems-stat-value" style="font-size:17px"><?= ems_e($employeeID ?: '—') ?></strong><small class="ems-stat-note">Your staff reference</small></article>
+        <article class="ems-stat-card"><span class="ems-stat-label">Department <span class="ems-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m4 0h1m-6 4h1m4 0h1m-4 8v-4h2v4"/></svg></span></span><strong class="ems-stat-value" style="font-size:18px"><?= ems_e($rowaccess['dept'] ?? '—') ?></strong><small class="ems-stat-note">Your team</small></article>
+        <article class="ems-stat-card"><span class="ems-stat-label">Leave requests <span class="ems-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 9h18m4 4h3"/></svg></span></span><strong class="ems-stat-value"><?= $leaveCount ?></strong><small class="ems-stat-note">All requests submitted</small></article>
+        <article class="ems-stat-card"><span class="ems-stat-label">Current leave status <span class="ems-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg></span></span><strong class="ems-stat-value" style="font-size:16px"><?= ems_e($leave_status ?: 'Not on leave') ?></strong><small class="ems-stat-note">Based on your latest record</small></article>
+      </section>
 
-    <div id="wrapper">
+      <div class="ems-content-grid">
+        <section class="ems-panel">
+          <div class="ems-panel-head"><h2>Recent leave activity</h2><a href="leave_history.php">View leave history →</a></div>
+          <?php if ($recentLeaves): ?>
+            <div class="ems-panel-body" style="overflow-x:auto"><table class="ems-table"><thead><tr><th>Request</th><th>Dates</th><th>Reason</th><th>Status</th></tr></thead><tbody>
+              <?php foreach ($recentLeaves as $leave): ?>
+                <?php $status = strtolower((string) $leave['status']); $badge = $status === 'approved' ? '' : ($status === 'declined' ? ' ems-badge-declined' : ' ems-badge-pending'); ?>
+                <tr><td><?= ems_e($leave['leaveID']) ?></td><td><?= ems_e($leave['start_date']) ?> – <?= ems_e($leave['end_date']) ?></td><td><?= ems_e($leave['reason']) ?></td><td><span class="ems-badge<?= $badge ?>"><?= ems_e($leave['status']) ?></span></td></tr>
+              <?php endforeach; ?>
+            </tbody></table></div>
+          <?php else: ?><div class="ems-empty">No leave requests yet. When you apply, you’ll see them here.</div><?php endif; ?>
+        </section>
 
-        <nav class="navbar-default navbar-static-side" role="navigation">
-            <div class="sidebar-collapse">
-                <ul class="nav metismenu" id="side-menu">
-                    <li class="nav-header">
-                        <div class="dropdown profile-element"> <span>
-                                <img src="../<?php echo $photo;  ?>" alt="image" width="142" height="153" class="img-circle" />
-                            </span>
+        <section class="ems-panel">
+          <div class="ems-panel-head"><h2>Quick links</h2></div>
+          <div class="ems-panel-body"><div class="ems-quick-grid">
+            <a class="ems-quick-link" href="apply_leave.php"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1zm7 6v5m-2.5-2.5h5"/></svg></span><span><strong>Apply for leave</strong><small>Send a new request</small></span></a>
+            <a class="ems-quick-link" href="profile.php"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span><strong>My profile</strong><small>Review your information</small></span></a>
+            <a class="ems-quick-link" href="../Assistant/index.php"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M12 8l1.1 2.9L16 12l-2.9 1.1L12 16l-1.1-2.9L8 12l2.9-1.1L12 8z"/></svg></span><span><strong>Ask EMS AI</strong><small>Get help with HR workflows</small></span></a>
+          </div></div>
+        </section>
+      </div>
 
-
-                            <a data-toggle="dropdown" class="dropdown-toggle" href="#">
-                                <span class="clear"><span class="text-muted text-xs block"><?php echo $email;  ?> <b class="caret"></b></span> </span> </a>
-                            <ul class="dropdown-menu animated fadeInRight m-t-xs">
-
-                                <li><a href="logout.php">Logout</a></li>
-                            </ul>
-                        </div>
-                        <?php
-                        include('sidebar.php');
-
-                        ?>
-
-                </ul>
-
-
-            </div>
-        </nav>
-
-        <div id="page-wrapper" class="gray-bg">
-            <div class="row border-bottom">
-                <nav class="navbar navbar-static-top white-bg" role="navigation" style="margin-bottom: 0">
-                    <div class="navbar-header">
-                        <a class="navbar-minimalize minimalize-styl-2 btn btn-primary " href="#"><i class="fa fa-bars"></i> </a>
-
-                    </div>
-                    <ul class="nav navbar-top-links navbar-right">
-                        <li>
-
-
-                            <span class="m-r-sm text-muted welcome-message">Welcome to <?php echo $sitename; ?></span>
-                        </li>
-                        <li class="dropdown">
-
-
-                        <li>
-                            <a href="logout.php">
-                                <i class="fa fa-sign-out"></i> Log out
-                            </a>
-                        </li>
-
-                    </ul>
-
-                </nav>
-            </div>
-            <div class="wrapper wrapper-content">
-                <div class="row">
-
-                    <div class="col-lg-3">
-                        <div class="ibox float-e-margins">
-                            <div class="ibox-title">
-                                <h5><span class="label label-info pull-right">Employee ID</span>
-                                </h5>
-                            </div>
-
-                            <div class="ibox-content">
-                                <h3 class="no-margins"><?php echo $employeeID; ?></h3>
-                                <small> </small>
-                            </div>
-                        </div>
-                    </div>
-
-
-                    <div class="col-lg-3">
-                        <div class="ibox float-e-margins">
-                            <div class="ibox-title">
-                                <h5><span class="label label-info pull-right">Basic Salary</span>
-                                </h5>
-                            </div>
-
-                            <div class="ibox-content">
-                                <h3 class="no-margins">N<?php echo number_format((float) $basic_salary, 2); ?>
-                                </h3>
-                                <small> </small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-3">
-                        <div class="ibox float-e-margins">
-                            <div class="ibox-title">
-                                <h5><span class="label label-info pull-right">Gross Pay</span>
-                                </h5>
-                            </div>
-
-                            <div class="ibox-content">
-                                <h3 class="no-margins">N<?php echo number_format((float) $gross_pay, 2); ?>
-                                </h3>
-                                <small> </small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-3">
-                        <div class="ibox float-e-margins">
-                            <div class="ibox-title">
-                                <h5><span class="label label-info pull-right">Leave Status</span>
-                                </h5>
-                            </div>
-
-                            <div class="ibox-content">
-                                <h4 class="no-margins"><?php if (($leave_status) == (("Not Available"))) { ?>
-                                        <div align="center"><i class="fa fa-times-circle" style="font-size:28px;color:red"></i>
-                                         <?php echo $leave_status; ?></div>
-                                    <?php } else if(($leave_status) == (("Pending"))) { ?>
-                                        <div align="left"><i class="fa fa-check-circle" style="font-size:28px;color:orange"></i>
-                                            <?php echo $leave_status; ?></div>
-                                            <?php } else { ?>
-                                        <div align="left"><i class="fa fa-check-circle" style="font-size:28px;color:green"></i>
-                                            <?php echo $leave_status; ?></div>
-                                    <?php } ?>
-                                </h4>
-                                <small> </small>
-                            </div>
-                        </div>
-                    </div>
-
-                    </div>
-                <div class="footer">
-
-                    <div>
-                        <?php include('../inc/footer.php');  ?>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Mainly scripts -->
-        <script src="js/jquery-2.1.1.js"></script>
-        <script src="js/bootstrap.min.js"></script>
-        <script src="js/plugins/metisMenu/jquery.metisMenu.js"></script>
-        <script src="js/plugins/slimscroll/jquery.slimscroll.min.js"></script>
-
-        <!-- Flot -->
-        <script src="js/plugins/flot/jquery.flot.js"></script>
-        <script src="js/plugins/flot/jquery.flot.tooltip.min.js"></script>
-        <script src="js/plugins/flot/jquery.flot.spline.js"></script>
-        <script src="js/plugins/flot/jquery.flot.resize.js"></script>
-        <script src="js/plugins/flot/jquery.flot.pie.js"></script>
-        <script src="js/plugins/flot/jquery.flot.symbol.js"></script>
-        <script src="js/plugins/flot/jquery.flot.time.js"></script>
-
-        <!-- Peity -->
-        <script src="js/plugins/peity/jquery.peity.min.js"></script>
-        <script src="js/demo/peity-demo.js"></script>
-
-        <!-- Custom and plugin javascript -->
-        <script src="js/inspinia.js"></script>
-        <script src="js/plugins/pace/pace.min.js"></script>
-
-        <!-- jQuery UI -->
-        <script src="js/plugins/jquery-ui/jquery-ui.min.js"></script>
-
-        <!-- Jvectormap -->
-        <script src="js/plugins/jvectormap/jquery-jvectormap-2.0.2.min.js"></script>
-        <script src="js/plugins/jvectormap/jquery-jvectormap-world-mill-en.js"></script>
-
-        <!-- EayPIE -->
-        <script src="js/plugins/easypiechart/jquery.easypiechart.js"></script>
-
-        <!-- Sparkline -->
-        <script src="js/plugins/sparkline/jquery.sparkline.min.js"></script>
-
-        <!-- Sparkline demo data  -->
-        <script src="js/demo/sparkline-demo.js"></script>
-
-        <script>
-            $(document).ready(function() {
-                $('.chart').easyPieChart({
-                    barColor: '#f8ac59',
-                    //                scaleColor: false,
-                    scaleLength: 5,
-                    lineWidth: 4,
-                    size: 80
-                });
-
-                $('.chart2').easyPieChart({
-                    barColor: '#1c84c6',
-                    //                scaleColor: false,
-                    scaleLength: 5,
-                    lineWidth: 4,
-                    size: 80
-                });
-
-                var data2 = [
-                    [gd(2012, 1, 1), 7],
-                    [gd(2012, 1, 2), 6],
-                    [gd(2012, 1, 3), 4],
-                    [gd(2012, 1, 4), 8],
-                    [gd(2012, 1, 5), 9],
-                    [gd(2012, 1, 6), 7],
-                    [gd(2012, 1, 7), 5],
-                    [gd(2012, 1, 8), 4],
-                    [gd(2012, 1, 9), 7],
-                    [gd(2012, 1, 10), 8],
-                    [gd(2012, 1, 11), 9],
-                    [gd(2012, 1, 12), 6],
-                    [gd(2012, 1, 13), 4],
-                    [gd(2012, 1, 14), 5],
-                    [gd(2012, 1, 15), 11],
-                    [gd(2012, 1, 16), 8],
-                    [gd(2012, 1, 17), 8],
-                    [gd(2012, 1, 18), 11],
-                    [gd(2012, 1, 19), 11],
-                    [gd(2012, 1, 20), 6],
-                    [gd(2012, 1, 21), 6],
-                    [gd(2012, 1, 22), 8],
-                    [gd(2012, 1, 23), 11],
-                    [gd(2012, 1, 24), 13],
-                    [gd(2012, 1, 25), 7],
-                    [gd(2012, 1, 26), 9],
-                    [gd(2012, 1, 27), 9],
-                    [gd(2012, 1, 28), 8],
-                    [gd(2012, 1, 29), 5],
-                    [gd(2012, 1, 30), 8],
-                    [gd(2012, 1, 31), 25]
-                ];
-
-                var data3 = [
-                    [gd(2012, 1, 1), 800],
-                    [gd(2012, 1, 2), 500],
-                    [gd(2012, 1, 3), 600],
-                    [gd(2012, 1, 4), 700],
-                    [gd(2012, 1, 5), 500],
-                    [gd(2012, 1, 6), 456],
-                    [gd(2012, 1, 7), 800],
-                    [gd(2012, 1, 8), 589],
-                    [gd(2012, 1, 9), 467],
-                    [gd(2012, 1, 10), 876],
-                    [gd(2012, 1, 11), 689],
-                    [gd(2012, 1, 12), 700],
-                    [gd(2012, 1, 13), 500],
-                    [gd(2012, 1, 14), 600],
-                    [gd(2012, 1, 15), 700],
-                    [gd(2012, 1, 16), 786],
-                    [gd(2012, 1, 17), 345],
-                    [gd(2012, 1, 18), 888],
-                    [gd(2012, 1, 19), 888],
-                    [gd(2012, 1, 20), 888],
-                    [gd(2012, 1, 21), 987],
-                    [gd(2012, 1, 22), 444],
-                    [gd(2012, 1, 23), 999],
-                    [gd(2012, 1, 24), 567],
-                    [gd(2012, 1, 25), 786],
-                    [gd(2012, 1, 26), 666],
-                    [gd(2012, 1, 27), 888],
-                    [gd(2012, 1, 28), 900],
-                    [gd(2012, 1, 29), 178],
-                    [gd(2012, 1, 30), 555],
-                    [gd(2012, 1, 31), 993]
-                ];
-
-
-                var dataset = [{
-                    label: "Number of orders",
-                    data: data3,
-                    color: "#1ab394",
-                    bars: {
-                        show: true,
-                        align: "center",
-                        barWidth: 24 * 60 * 60 * 600,
-                        lineWidth: 0
-                    }
-
-                }, {
-                    label: "Payments",
-                    data: data2,
-                    yaxis: 2,
-                    color: "#464f88",
-                    lines: {
-                        lineWidth: 1,
-                        show: true,
-                        fill: true,
-                        fillColor: {
-                            colors: [{
-                                opacity: 0.2
-                            }, {
-                                opacity: 0.2
-                            }]
-                        }
-                    },
-                    splines: {
-                        show: false,
-                        tension: 0.6,
-                        lineWidth: 1,
-                        fill: 0.1
-                    },
-                }];
-
-
-                var options = {
-                    xaxis: {
-                        mode: "time",
-                        tickSize: [3, "day"],
-                        tickLength: 0,
-                        axisLabel: "Date",
-                        axisLabelUseCanvas: true,
-                        axisLabelFontSizePixels: 12,
-                        axisLabelFontFamily: 'Arial',
-                        axisLabelPadding: 10,
-                        color: "#d5d5d5"
-                    },
-                    yaxes: [{
-                        position: "left",
-                        max: 1070,
-                        color: "#d5d5d5",
-                        axisLabelUseCanvas: true,
-                        axisLabelFontSizePixels: 12,
-                        axisLabelFontFamily: 'Arial',
-                        axisLabelPadding: 3
-                    }, {
-                        position: "right",
-                        clolor: "#d5d5d5",
-                        axisLabelUseCanvas: true,
-                        axisLabelFontSizePixels: 12,
-                        axisLabelFontFamily: ' Arial',
-                        axisLabelPadding: 67
-                    }],
-                    legend: {
-                        noColumns: 1,
-                        labelBoxBorderColor: "#000000",
-                        position: "nw"
-                    },
-                    grid: {
-                        hoverable: false,
-                        borderWidth: 0
-                    }
-                };
-
-                function gd(year, month, day) {
-                    return new Date(year, month - 1, day).getTime();
-                }
-
-                var previousPoint = null,
-                    previousLabel = null;
-
-                $.plot($("#flot-dashboard-chart"), dataset, options);
-
-                var mapData = {
-                    "US": 298,
-                    "SA": 200,
-                    "DE": 220,
-                    "FR": 540,
-                    "CN": 120,
-                    "AU": 760,
-                    "BR": 550,
-                    "IN": 200,
-                    "GB": 120,
-                };
-
-                $('#world-map').vectorMap({
-                    map: 'world_mill_en',
-                    backgroundColor: "transparent",
-                    regionStyle: {
-                        initial: {
-                            fill: '#e4e4e4',
-                            "fill-opacity": 0.9,
-                            stroke: 'none',
-                            "stroke-width": 0,
-                            "stroke-opacity": 0
-                        }
-                    },
-
-                    series: {
-                        regions: [{
-                            values: mapData,
-                            scale: ["#1ab394", "#22d6b1"],
-                            normalizeFunction: 'polynomial'
-                        }]
-                    },
-                });
-            });
-        </script>
+      <section class="ems-assistant-banner"><div><h2>Meet your EMS assistant</h2><p>Get help finding the right page, understanding how to apply for leave or drafting a routine HR message. Don’t share confidential details in chat.</p></div><a class="ems-button" href="../Assistant/index.php">Open assistant <span aria-hidden="true">→</span></a></section>
+    </div>
+  </main>
 </body>
-
 </html>
