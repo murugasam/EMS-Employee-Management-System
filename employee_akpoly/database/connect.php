@@ -21,5 +21,5 @@ try {
 } catch (PDOException $exception) {
     error_log('EMS database connection failed: ' . $exception->getMessage());
     http_response_code(500);
-    exit('EMS could not connect to its database. Check the database settings in your local .env file.');
+    exit('EMS could not connect to its database. Check the server-side DB_HOST, DB_PORT, DB_NAME, DB_USER and DB_PASS settings.');
 }
