@@ -307,3 +307,36 @@ a { color: var(--ems-blue); }
 .table { background: #fff; border-radius: 10px; }
 .table thead th { color: #65718a; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
 @media (max-width: 760px) { .main-sidebar, .navbar-default.navbar-static-side { margin-left: -220px; } }
+
+
+/* Mobile navigation and flexible content for signed-in EMS pages. */
+.ems-panel-body { min-width: 0; overflow-x: auto; }
+.ems-table { min-width: 520px; }
+@media (max-width: 760px) {
+  .ems-app { padding-bottom: 66px; }
+  .ems-app-sidebar { inset: auto 0 0; width: 100%; height: 66px; flex-direction: row; align-items: center; padding: 6px 8px; border-top: 1px solid #e8ebf2; border-right: 0; box-shadow: 0 -8px 24px rgba(23,35,63,.06); }
+  .ems-app-sidebar .ems-brand, .ems-app-sidebar .ems-side-label, .ems-app-sidebar .ems-side-spacer, .ems-app-sidebar .ems-side-help { display: none; }
+  .ems-app-sidebar .ems-side-nav { display: flex; width: 100%; justify-content: flex-start; gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .ems-app-sidebar .ems-side-nav::-webkit-scrollbar { display: none; }
+  .ems-app-sidebar .ems-side-nav a { width: 60px; min-width: 60px; min-height: 50px; flex-direction: column; justify-content: center; gap: 3px; padding: 4px 2px; font-size: 8px; }
+  .ems-app-sidebar .ems-side-nav a span { display: block; overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+  .ems-app-sidebar .ems-user-chip { display: flex; flex: 0 0 auto; width: auto; justify-content: center; padding: 0 0 0 8px; border-top: 0; border-left: 1px solid var(--ems-line); }
+  .ems-app-sidebar .ems-user-details { display: none; }
+  .ems-app-sidebar .ems-user-logout { display: grid; width: 30px; height: 40px; place-items: center; font-size: 15px; }
+  .ems-main { width: 100%; margin-left: 0; }
+  .ems-app-top { padding: 0 16px; }
+  .ems-app-content { padding: 22px 16px; }
+}
+@media (max-width: 500px) {
+  .ems-stat-grid { grid-template-columns: 1fr 1fr; }
+  .ems-welcome-row h1 { font-size: 23px; }
+  .ems-app-content { padding: 18px 12px; }
+  .ems-panel-head, .ems-panel-body { padding-right: 13px; padding-left: 13px; }
+  .ems-chat-card { min-height: 520px; }
+  .ems-chat-head, .ems-messages { padding: 14px; }
+  .ems-chat-composer { padding: 11px; }
+  .ems-assistant-banner { padding: 17px; }
+  .ems-auth-main { padding: 24px 16px; }
+  .ems-auth-links { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 360px) { .ems-stat-grid { grid-template-columns: 1fr; } }
