@@ -54,4 +54,19 @@ The original dump included personal sample records and plain-text passwords, and
 
 ## GitHub Pages preview
 
-The static design preview is in `docs/`. Configure this repository in Settings → Pages to publish from branch `main`, folder `/docs`. This preview keeps the EMS logo; sign-in, registration, employee data, leave workflows, and AI need the PHP/MySQL app server. Portal buttons open an explanation page instead of a non-functional form.
+The static design preview is in `docs/`. Configure this repository in Settings → Pages to publish from branch `main`, folder `/docs`. GitHub Pages only serves static files, so it cannot run the PHP sign-in, registration, employee records, leave workflows, or AI assistant. The preview links can open your separately hosted PHP app after you configure `docs/portal-config.js` with its HTTPS base URL. Until then, the links open a setup guide.
+
+## Publish the PHP application
+
+GitHub Pages and the PHP application are two separate deployments. To enable sign-in and live EMS data:
+
+1. Choose a host that supports PHP 8.1 or newer, MySQL or MariaDB, HTTPS, and PHP extensions `PDO_MySQL`, `MySQLi`, and `cURL`.
+2. Create a database and database user in the host control panel. Import `employee_akpoly/employee_akpoly.sql`. Back up an existing database and apply `employee_akpoly/database/migrations/20261216_password_hashes.sql` before upgrading it.
+3. Upload the contents of `employee_akpoly/` to the PHP host. Open the app through HTTPS. For example, if it is in a subfolder, the app URL may end in `/employee_akpoly/`.
+4. Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASS` in the host's private environment settings. If you must use a `.env` file, keep it outside the public web folder and set `EMS_ENV_FILE` to that file's full path. Never commit production values.
+5. Create the first administrator using the secure instructions under [Run locally](#run-locally). The app has no open first-admin setup page.
+6. Open and verify the employee login, HR login, database-backed pages, and HTTPS on the PHP host.
+7. In `docs/portal-config.js`, set `window.EMS_PORTAL_BASE_URL` to the PHP app's HTTPS base URL, including the final slash. Commit that change. GitHub Pages sign-in and account buttons will then open the PHP app. The links navigate to the app; they do not copy HR data into GitHub Pages.
+8. To enable the assistant, add `OPENAI_API_KEY` as a private server environment setting. Never place it in `docs/portal-config.js` or other browser files. Keep per-message consent enabled.
+
+See the [step-by-step PHP hosting guide](docs/php-hosting.html) on the Pages site. If your hosting provider offers different PHP/database settings, follow its secure environment-variable instructions.
