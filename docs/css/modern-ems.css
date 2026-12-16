@@ -394,3 +394,8 @@ a { color: var(--ems-blue); }
 }
 @media (max-width: 360px) { .ems-pages-preview .ems-brand small { font-size: 8px; letter-spacing: .1em; } .ems-pages-home .ems-preview-heading strong { font-size: 15px; } .ems-stat-grid { grid-template-columns: 1fr; } }
 .ems-pages-preview a:focus-visible, .ems-pages-preview summary:focus-visible, .ems-button:focus-visible { outline: 3px solid #ffc857; outline-offset: 3px; }
+
+
+/* Reset the earlier header spacing override for the new page flow. */
+.ems-pages-preview .ems-pages-banner { margin: 0; }
+.ems-pages-home .ems-hero { padding-top: 76px; }
