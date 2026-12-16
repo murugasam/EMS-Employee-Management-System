@@ -50,3 +50,8 @@ The assistant only receives role information, the chat text the user approved, a
 ## Existing data
 
 The original dump included personal sample records and plain-text passwords, and the repository contained a personal profile photo. Those are removed from the current source snapshot. If you have a separate database created from the old dump, update its sample or reused passwords and apply the migration before publishing it elsewhere. Earlier Git commits may still contain the old dump and photo; the current snapshot does not rewrite repository history.
+
+
+## GitHub Pages preview
+
+The static design preview is in `docs/`. Configure this repository in Settings → Pages to publish from branch `main`, folder `/docs`. This preview keeps the EMS logo; sign-in, registration, employee data, leave workflows, and AI need the PHP/MySQL app server. Portal buttons open an explanation page instead of a non-functional form.
